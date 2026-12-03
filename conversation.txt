@@ -1,0 +1,13 @@
+Session conversation (Hub) - 2026-12-03
+
+[User]
+create a conversation.txt for each session and store it in session
+
+[Assistant]
+Asked which scope was intended (this session only / all sessions / auto on every session).
+
+[User]
+This session only (Recommended)
+
+[Assistant]
+Wrote this conversation.txt in the Hub project folder.

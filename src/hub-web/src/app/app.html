@@ -1,0 +1,22 @@
+<div class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3" aria-label="Main">
+      <a routerLink="/" class="text-lg font-semibold">Hub</a>
+      <a routerLink="/incidents" class="text-sm text-slate-700 hover:underline">Incidents</a>
+      <a routerLink="/dashboard" class="text-sm text-slate-700 hover:underline">Dashboard</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/services" class="text-sm text-slate-700 hover:underline">Services</a>
+        <a routerLink="/admin/users" class="text-sm text-slate-700 hover:underline">Users</a>
+      }
+      @if (auth.user(); as user) {
+        <span class="ml-auto text-sm text-slate-600" data-testid="current-user">{{ user.displayName }} · {{ user.globalRole }}</span>
+        <button type="button" class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50" (click)="auth.logout()">
+          Sign out
+        </button>
+      }
+    </nav>
+  </header>
+  <main class="mx-auto max-w-5xl px-4 py-6">
+    <router-outlet />
+  </main>
+</div>

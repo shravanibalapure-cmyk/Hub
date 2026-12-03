@@ -1,0 +1,39 @@
+Hub - Session 3 summary (2026-12-03)
+Request: "I want simple web app start implementing M 00"
+
+FINDINGS
+- Backend part of M0 already existed (solution, 4 src projects, 3 test projects, HubDbContext + SQLite WAL,
+  initial migration, ProblemDetails handler, Serilog, /health, OpenAPI).
+- dotnet build clean; dotnet test: Domain 1, Application 1, Api 4 - all passed.
+- Frontend was a bare Angular 21 scaffold (no Tailwind, no proxy, no lint, no CI).
+
+CHANGES MADE (src/hub-web unless noted)
+- Installed tailwindcss, @tailwindcss/postcss, postcss; added .postcssrc.json; styles.css -> @import 'tailwindcss'.
+- Installed angular-eslint@21, eslint, typescript-eslint, @eslint/js; added eslint.config.js,
+  "lint" target in angular.json, npm script "lint".
+- proxy.conf.json (/health and /api -> http://localhost:5205), wired via serve options in angular.json.
+- app.config.ts: provideHttpClient(); app.routes.ts: lazy Home route + wildcard redirect.
+- core/health-api.service.ts: typed client for GET /health.
+- home/home.ts + home.html: signal-based page showing Healthy / Unreachable / Checking.
+- app.ts + app.html: layout shell (header nav + router-outlet); removed app.css.
+- Specs: app.spec.ts (shell), home/home.spec.ts (healthy + unreachable).
+- .github/workflows/ci.yml: api job (restore/build/test) and web job (npm ci, lint, build, test).
+- CLAUDE.md: filled in "Commands" section.
+- TASK.md and modules/module-00-foundation.md: M0 marked Completed.
+
+VERIFIED
+- npm run lint: pass. ng build: pass. ng test --watch=false: 3 tests pass.
+- .NET build/tests passed before frontend work (no backend code changed).
+
+NOT VERIFIED
+- API + web running together (smoke test via proxy) - the command was blocked by the permission
+  classifier (broad process kill); not retried. To check manually:
+    dotnet run --project src/Hub.Api
+    cd src/hub-web; npm start     -> http://localhost:4200 should show "Healthy"
+
+NOTES
+- M1 not started (working agreement: one milestone at a time).
+- After this session, app.ts / app.html / app.config.ts / app.routes.ts / app.spec.ts and CLAUDE.md were
+  changed on disk by something else (auth, incidents, dashboard, admin routes - i.e. later milestones).
+  Those edits are not part of this session's work.
+- This file is a written summary, not a verbatim transcript.

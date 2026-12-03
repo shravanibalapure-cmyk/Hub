@@ -1,0 +1,4 @@
+{
+  "/health": { "target": "http://localhost:5205", "secure": false },
+  "/api": { "target": "http://localhost:5205", "secure": false }
+}

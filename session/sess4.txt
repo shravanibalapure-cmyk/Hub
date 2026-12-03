@@ -1,0 +1,70 @@
+HUB - SESSION 4 RECORD
+======================
+Condensed record of the conversation as it stood when saved (not a raw transcript).
+Note: the app reported the conversation was rewound to an earlier point; files on disk
+were NOT reverted, so everything listed below may still be present on disk.
+
+USER REQUEST 1: "start implementing M01"
+----------------------------------------
+Interpreted as M1 (Auth and Users), per modules/module-01-auth-users.md. M0 was already done.
+
+Backend (.NET 10)
+- Domain: GlobalRole enum, User : IdentityUser<Guid> (DisplayName, GlobalRole, IsActive,
+  CreatedAtUtc), RefreshToken. Hub.Domain now references Microsoft.Extensions.Identity.Stores.
+- Application: AuthService (login, rotating single-use refresh, me, revoke-all), UserService
+  (paged list, create, partial update, self-lockout guard), AppException/ErrorKind, PagedResult,
+  IHubDbContext, ITokenService, AuthOptions.
+- Infrastructure: HubDbContext -> IdentityUserContext<User, Guid>; Users/RefreshTokens configs
+  (unique NormalizedEmail index); AdminSeeder (Seed:AdminEmail / Seed:AdminPassword from config
+  or user-secrets); Identity core registered (min password length 10); migration AuthAndUsers.
+- Api: JwtTokenService, AuthSetup (JWT bearer, per-request check that the user is still active
+  and the role is unchanged, policies Admin and CanWrite), AuthController (/api/v1/auth/login,
+  refresh, me), UsersController (/api/v1/users GET/POST/PATCH, admin only), GlobalExceptionHandler
+  maps AppException to ProblemDetails, global AuthorizeFilter on controllers, enums as strings,
+  Serilog preserveStaticLogger: true (fixes "logger is already frozen" with multiple test hosts).
+- Dev JWT key: ephemeral key generated in Development; required elsewhere (Jwt:SigningKey).
+
+Frontend (Angular 21)
+- core: auth.models, auth.service (signals, localStorage tokens, single-flight refresh, restore),
+  auth.interceptor, error.interceptor (401 -> refresh -> retry, else sign out), auth.guards
+  (authGuard, adminGuard, guestGuard), users-api.service, api-error.
+- Pages: login (reactive form, open-redirect-safe returnUrl), admin users page (list, create,
+  change role, deactivate/reactivate, pagination), app shell with user + sign out.
+- Specs: auth.service, guards, interceptors, login, users-page, app.
+
+Verification at the time
+- dotnet test: Domain 1, Application 20, Api 22 passing (stable over 2 runs).
+- Frontend: lint clean, 39 tests passing, ng build OK.
+- Development-mode smoke run: login OK, /auth/me OK, anonymous /users -> 401.
+- Note: user's own Hub.Api.exe (PID 41112) was locking build output; it was left running and
+  builds went to a separate ArtifactsPath folder in the scratchpad.
+- TASK.md / module-01 marked Completed; CLAUDE.md got user-secrets instructions.
+
+USER REQUEST 2: "create a 2 dummy user"
+---------------------------------------
+No admin existed and no user-secrets were set. User chose: do not connect to the database, create
+dummy users in memory. Added TestApp.AddDummyUsersAsync() and DummyUsersTests (Application tests,
+21 passing):
+  alice@example.com  Member  password: dummy-password-123
+  bob@example.com    Viewer  password: dummy-password-123
+These exist only in the in-memory test database (not usable in the running app).
+
+USER REQUEST 3: "give password for alice and bob"
+-------------------------------------------------
+Both: dummy-password-123 (TestApp.DummyPassword). Noted the project had changed on disk since M1
+(services, incidents, dashboard routes etc.), which was not touched.
+
+USER REQUEST 4: "for now keep the login page as dummy so i can directly access dashboard"
+-----------------------------------------------------------------------------------------
+Added src/hub-web/src/app/core/dummy-auth.ts: InjectionToken DUMMY_AUTH (default true) and
+DUMMY_USER (dummy@hub.local, "Dummy Admin", Admin). When on: AuthService.restore() signs in the
+dummy admin with no request, login() accepts any credentials with no API call, and the error
+interceptor does not sign out on 401. Real-auth specs provide DUMMY_AUTH=false; two dummy-mode
+specs added. Frontend: 41 tests passing. Lint had 1 error not from this change:
+incidents/incident-detail/incident-detail.ts has an unused 'switchMap' import (left untouched).
+Caveat: the dashboard API still needs a real token, so it shows an error until the backend has a
+seeded admin or auth is bypassed. To restore real login: set factory to () => false in dummy-auth.ts.
+
+USER REQUEST 5: "save this session as session/sess4.txt"
+---------------------------------------------------------
+This file.
